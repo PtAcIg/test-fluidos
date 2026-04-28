@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Mecánica de Fluidos - Práctica</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    color: #2d3748;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    padding: 30px 40px;
+  }
+  h1 {
+    text-align: center;
+    color: #2d3748;
+    margin-bottom: 8px;
+    font-size: 28px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #718096;
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
+  .config-panel {
+    background: #f7fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .config-panel label {
+    margin-right: 12px;
+    font-weight: 600;
+  }
+  .config-panel input {
+    padding: 8px 12px;
+    border: 1px solid #cbd5e0;
+    border-radius: 6px;
+    width: 80px;
+    font-size: 16px;
+    text-align: center;
+  }
+  .progress-bar {
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    transition: width 0.3s ease;
+  }
+  .question-counter {
+    text-align: center;
+    color: #718096;
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  .question {
+    background: #f7fafc;
+    border-left: 4px solid #667eea;
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .question-number {
+    font-weight: 700;
+    color: #667eea;
+    margin-right: 6px;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .option {
+    padding: 14px 18px;
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .option:hover { border-color: #667eea; background: #f0f4ff; }
+  .option.selected { border-color: #667eea; background: #ebf0ff; font-weight: 600; }
+  .option.skip { background: #fef5e7; border-color: #f6ad55; color: #7b341e; font-style: italic; }
+  .option.skip:hover { background: #fef0d8; border-color: #ed8936; }
+  .option.skip.selected { background: #fbd38d; border-color: #ed8936; }
+  .option.correct { border-color: #38a169; background: #c6f6d5; }
+  .option.incorrect { border-color: #e53e3e; background: #fed7d7; }
+  .option-letter {
+    display: inline-block;
+    width: 26px;
+    height: 26px;
+    background: #667eea;
+    color: white;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 26px;
+    font-weight: 700;
+    margin-right: 10px;
+    font-size: 13px;
+  }
+  .option.skip .option-letter { background: #ed8936; }
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  button {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102,126,234,0.4); }
+  .btn-secondary {
+    background: #e2e8f0;
+    color: #2d3748;
+  }
+  .btn-secondary:hover { background: #cbd5e0; }
+  .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .results {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .grade-circle {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    color: white;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+  .grade-circle .grade-number { font-size: 48px; line-height: 1; }
+  .grade-circle .grade-label { font-size: 14px; margin-top: 6px; opacity: 0.9; }
+  .grade-excellent { background: linear-gradient(135deg, #38a169, #48bb78); }
+  .grade-good { background: linear-gradient(135deg, #4299e1, #667eea); }
+  .grade-pass { background: linear-gradient(135deg, #ed8936, #f6ad55); }
+  .grade-fail { background: linear-gradient(135deg, #e53e3e, #fc8181); }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 24px 0;
+  }
+  .stat-box {
+    padding: 16px 8px;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .stat-correct { background: #c6f6d5; color: #22543d; }
+  .stat-incorrect { background: #fed7d7; color: #742a2a; }
+  .stat-skipped { background: #fef5e7; color: #7b341e; }
+  .stat-total { background: #e2e8f0; color: #2d3748; }
+  .stat-number { font-size: 28px; font-weight: 700; }
+  .stat-label { font-size: 12px; text-transform: uppercase; margin-top: 4px; }
+  .review-section {
+    margin-top: 30px;
+    text-align: left;
+  }
+  .review-section h3 {
+    color: #2d3748;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 8px;
+  }
+  .review-item {
+    background: #f7fafc;
+    padding: 14px 16px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    border-left: 4px solid #cbd5e0;
+    font-size: 14px;
+  }
+  .review-item.correct { border-left-color: #38a169; }
+  .review-item.incorrect { border-left-color: #e53e3e; }
+  .review-item.skipped { border-left-color: #ed8936; }
+  .review-item .review-q { font-weight: 600; margin-bottom: 6px; }
+  .review-item .review-a { color: #4a5568; }
+  .review-item .review-correct-a { color: #22543d; font-weight: 600; margin-top: 4px; }
+  .actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  .scoring-info {
+    background: #ebf8ff;
+    border: 1px solid #bee3f8;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #2c5282;
+    margin-bottom: 20px;
+  }
+  .hidden { display: none; }
+  @media (max-width: 600px) {
+    .container { padding: 20px; }
+    h1 { font-size: 22px; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .grade-circle { width: 140px; height: 140px; }
+    .grade-circle .grade-number { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📝 Test Mecánica de Fluidos</h1>
+  <p class="subtitle">Análisis Dimensional · Flujo Viscoso en Conductos · Flujo alrededor de Cuerpos · Flujo Compresible</p>
+
+  <!-- PANTALLA INICIAL -->
+  <div id="start-screen">
+    <div class="config-panel">
+      <p style="margin-top:0"><strong>Configuración del test</strong></p>
+      <label for="num-questions">Número de preguntas:</label>
+      <input type="number" id="num-questions" min="5" max="60" value="20">
+      <p style="margin-top:16px; font-size:13px; color:#718096;">
+        Las preguntas se mezclarán aleatoriamente entre todos los temas.<br>
+        El orden de las opciones (A, B, C) también se barajará en cada pregunta.
+      </p>
+    </div>
+    <div class="scoring-info">
+      <strong>📊 Sistema de puntuación:</strong><br>
+      • Respuesta correcta: +1 punto<br>
+      • Respuesta incorrecta: −1/3 punto (penalización)<br>
+      • No responder: 0 puntos<br>
+      • Nota final sobre 10
+    </div>
+    <div class="actions">
+      <button class="btn-primary" onclick="startTest()">▶ Empezar Test</button>
+    </div>
+  </div>
+
+  <!-- PANTALLA DE TEST -->
+  <div id="test-screen" class="hidden">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="question-counter" id="question-counter"></div>
+    <div class="question" id="question-text"></div>
+    <div class="options" id="options-container"></div>
+    <div class="nav-buttons">
+      <button class="btn-secondary" id="prev-btn" onclick="prevQuestion()">← Anterior</button>
+      <button class="btn-primary" id="next-btn" onclick="nextQuestion()">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- PANTALLA DE RESULTADOS -->
+  <div id="results-screen" class="hidden">
+    <div class="results">
+      <div class="grade-circle" id="grade-circle">
+        <div class="grade-number" id="grade-number">0.0</div>
+        <div class="grade-label">/ 10</div>
+      </div>
+      <h2 id="grade-message" style="margin: 0;"></h2>
+      <div class="stats-grid">
+        <div class="stat-box stat-correct">
+          <div class="stat-number" id="stat-correct">0</div>
+          <div class="stat-label">Correctas</div>
+        </div>
+        <div class="stat-box stat-incorrect">
+          <div class="stat-number" id="stat-incorrect">0</div>
+          <div class="stat-label">Falladas</div>
+        </div>
+        <div class="stat-box stat-skipped">
+          <div class="stat-number" id="stat-skipped">0</div>
+          <div class="stat-label">En blanco</div>
+        </div>
+        <div class="stat-box stat-total">
+          <div class="stat-number" id="stat-total">0</div>
+          <div class="stat-label">Total</div>
+        </div>
+      </div>
+      <p id="raw-score" style="color:#718096; font-size:14px;"></p>
+      <div class="actions">
+        <button class="btn-primary" onclick="newTest()">🔄 Nuevo test aleatorio</button>
+        <button class="btn-secondary" onclick="toggleReview()">👁 Ver/Ocultar revisión</button>
+      </div>
+      <div class="review-section hidden" id="review-section">
+        <h3>📋 Revisión de respuestas</h3>
+        <div id="review-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// BANCO DE PREGUNTAS
+// La opción correcta SIEMPRE es la primera ("correct: 0") en
+// la definición original. El motor barajará las opciones para
+// que en pantalla aparezcan en cualquier orden.
+// ============================================================
+
+const QUESTIONS = [
+  // ============== ANÁLISIS DIMENSIONAL Y SEMEJANZA ==============
+  {
+    q: "En un problema de arrastre sobre un cuerpo totalmente sumergido, si se eligen como variables repetidas ρ, V y L, el grupo adimensional asociado a la fuerza F es:",
+    options: ["F/(ρ V² L²)", "F/(μ V L)", "F/(ρ g L³)"]
+  },
+  {
+    q: "Dos modelos geométricamente semejantes de un mismo cuerpo operan con igual número de Reynolds. Si además ρm = ρp, Lm/Lp = 1/5 y Vm/Vp = 5, entonces la razón entre fuerzas es:",
+    options: ["Fm/Fp = 1", "Fm/Fp = 1/5", "Fm/Fp = 5"]
+  },
+  {
+    q: "En flujo con superficie libre donde dominan inercia y gravedad, pero no tensión superficial ni compresibilidad, la semejanza dinámica principal exige igualar:",
+    options: ["Froude", "Reynolds", "Mach"]
+  },
+  {
+    q: "Una ola gravitatoria a escala se modela con λL = Lm/Lp = 1/16. Si se impone semejanza de Froude, la relación entre velocidades será:",
+    options: ["Vm/Vp = 1/4", "Vm/Vp = 1/16", "Vm/Vp = 1/8"]
+  },
+  {
+    q: "El número de Froude representa el ratio de:",
+    options: ["Las fuerzas de inercia y las fuerzas de gravedad", "Las fuerzas de inercia y las fuerzas viscosas", "Las fuerzas de gravedad y las fuerzas viscosas"]
+  },
+  {
+    q: "El número de Reynolds representa el ratio de:",
+    options: ["Las fuerzas de inercia y las fuerzas viscosas", "Las fuerzas de inercia y las fuerzas de gravedad", "Las fuerzas de gravedad y las fuerzas viscosas"]
+  },
+  {
+    q: "El número de Weber representa el ratio de:",
+    options: ["Las fuerzas de inercia y las fuerzas de tensión superficial", "Las fuerzas de gravedad y las fuerzas viscosas", "Las fuerzas de inercia y las fuerzas de gravedad"]
+  },
+  {
+    q: "La altura h a la que asciende un líquido que moja en un tubo capilar depende de su densidad ρ, su tensión superficial σ, la gravedad g, el diámetro del tubo D y su ángulo de contacto θ. Entonces:",
+    options: ["h/D = f(σ/(ρ g D²), θ)", "h/D = f(Weber, θ)", "h/D = f(σ/(ρ g D))"]
+  },
+  {
+    q: "Se quiere determinar el diámetro de las burbujas que se generan en una hélice sumergida de un barco. ¿De qué números adimensionales debería depender el problema?",
+    options: ["Reynolds, Weber y Euler", "Reynolds y Mach", "Reynolds, Weber y Froude"]
+  },
+  {
+    q: "Tras realizar el análisis dimensional de los términos de transporte en las ecuaciones de Navier-Stokes, ¿cuáles son las dimensiones primarias correctas en el sistema {MLTΘ} para el término de advección de cantidad de movimiento ρu(∂u/∂x)?",
+    options: ["{ML⁻²T⁻²}", "{ML⁻¹T⁻²}", "{ML⁻³T⁻¹}"]
+  },
+  {
+    q: "Considere el flujo sobre una placa plana donde el espesor de la capa límite (δ) depende de la distancia al borde de ataque (x), la velocidad de la corriente libre (U), la viscosidad (μ) y la densidad (ρ). El Teorema Pi predice:",
+    options: ["La existencia de 2 grupos Π independientes, estableciendo que la relación δ/x es una función exclusiva del número de Reynolds local (Re_x).", "La necesidad de 3 grupos Π dado que, aunque hay 5 variables, solo existen 2 dimensiones primarias efectivas en flujos cinemáticos.", "Que el número de Reynolds es el único parámetro relevante, lo que implica que δ es independiente de la distancia x."]
+  },
+  {
+    q: "El número de aceleración (Ac) se define como inversamente proporcional a la densidad del fluido (ρ). Atendiendo al análisis dimensional riguroso, ¿cuál es su forma correcta en función del módulo de compresibilidad (B), la viscosidad (μ) y la gravedad (g)?",
+    options: ["Ac = B³/(g²ρμ²)", "Ac = B/(gρμ)", "Ac = B²/(gρ²μ)"]
+  },
+  {
+    q: "En un fluido no-newtoniano que sigue la Ley de Potencia (τ = C(dθ/dt)ⁿ), ¿cuáles son las dimensiones de la constante de consistencia C en el sistema {MLT}?",
+    options: ["{ML⁻¹Tⁿ⁻²}", "{ML⁻¹T⁻ⁿ}", "{ML⁻¹T²⁻ⁿ}"]
+  },
+  {
+    q: "Una varilla de acero de 1 cm de diámetro tiene una frecuencia natural de 55,1 Hz. ¿A qué velocidad del aire entrará en resonancia lateral por desprendimiento de torbellinos? (Considere St ≈ 0,2).",
+    options: ["2,8 m/s", "8,4 m/s", "12,2 m/s"]
+  },
+  {
+    q: "Un modelo de bomba a escala 1:2 (Dm = 1 ft, Dp = 2 ft) se ensaya en aire a 1800 rpm consumiendo 0,082 hp. Si el prototipo opera en agua a 750 rpm, ¿cuál es la potencia requerida por el prototipo?",
+    options: ["157 hp", "42,5 hp", "88,2 hp"]
+  },
+  {
+    q: "Para estudiar la región de entrada de una conducción alimentada por una lámina libre, se construye un modelo geométricamente semejante 1:3 con el mismo fluido. Si se impone semejanza de Froude para representar correctamente el efecto gravitatorio en la entrada y el Reynolds del prototipo vale Re_p = 9.0×10⁵, el Reynolds del modelo será aproximadamente:",
+    options: ["1,7×10⁵", "3,0×10⁵", "5,2×10⁵"]
+  },
+  {
+    q: "Un perfil alar de cuerda L_p = 2.0 m vuela en aire con V_p = 300 m/s, T_p = 220 K y p_p = 30 kPa. Se ensaya un modelo geométricamente semejante a escala 1:4 en un túnel con aire a T_m = 250 K y viscosidad dinámica μ_m = 1.58×10⁻⁵ kg/(m·s). La viscosidad del aire en vuelo es μ_p = 1.44×10⁻⁵ kg/(m·s). Si se exige semejanza simultánea de Mach y Reynolds, la presión estática necesaria en el túnel es aproximadamente:",
+    options: ["140 kPa", "95 kPa", "210 kPa"]
+  },
+  {
+    q: "Un modelo hidrodinámico de un torpedo reproduce con precisión el número de Reynolds del prototipo y obtiene un coeficiente de arrastre muy similar. Sin embargo, en el ensayo aparece cavitación a una velocidad que no representa bien la del prototipo. El parámetro adicional que debía haberse igualado es principalmente:",
+    options: ["el número de Euler", "el número de Froude", "el número de Strouhal"]
+  },
+
+  // ============== FLUJO VISCOSO EN CONDUCTOS ==============
+  {
+    q: "En flujo laminar completamente desarrollado en tubo circular, la caída de presión cumple mejor:",
+    options: ["Δp ∝ V", "Δp ∝ V^(1/2)", "Δp ∝ V²"]
+  },
+  {
+    q: "Una tubería lisa tiene ReD = 2×10⁵. Si el caudal se duplica y el flujo sigue en turbulento con rugosidad despreciable, la mejor aproximación para Δp es:",
+    options: ["se multiplica aproximadamente por 4", "se multiplica por 2", "permanece igual"]
+  },
+  {
+    q: "Cuando una tubería opera en flujo dominado por la rugosidad:",
+    options: ["el perfil se desplaza respecto al caso liso, la viscosidad deja de gobernar explícitamente la fricción y f pasa a depender esencialmente de la rugosidad relativa.", "f cambia sensiblemente con la rugosidad y con el número de Reynolds", "la subcapa viscosa se hace más gruesa y protege a la pared de la rugosidad."]
+  },
+  {
+    q: "Dos fluidos newtonianos de la MISMA densidad circulan por la misma tubería horizontal, con el mismo diámetro D, la misma longitud L y el mismo caudal Q. En ambos casos el régimen es laminar. Si las viscosidades cinemáticas v₂ = 4v₁, entonces la razón entre caídas de presión es:",
+    options: ["Δp₂/Δp₁ = 4", "Δp₂/Δp₁ = 2", "Δp₂/Δp₁ = 16"]
+  },
+  {
+    q: "En una tubería en régimen TOTALMENTE RUGOSO, con D, L, ε y fluido fijos, si el caudal se duplica, la mejor aproximación es:",
+    options: ["f permanece casi constante y Δp se multiplica aproximadamente por 4", "f se duplica y Δp se multiplica aproximadamente por 2", "f se reduce a la mitad y Δp se multiplica aproximadamente por 8"]
+  },
+  {
+    q: "En flujo laminar completamente desarrollado en una tubería circular, si V, D y μ permanecen fijos y solo se duplica la densidad del fluido, el esfuerzo cortante de pared τw:",
+    options: ["no cambia", "se duplica", "se reduce a la mitad"]
+  },
+  {
+    q: "Si se calcula la caída de presión total de una tubería corta usando únicamente la relación de flujo completamente desarrollado en toda la longitud L, cuando en realidad la región de entrada ocupa una fracción apreciable de la tubería, el resultado:",
+    options: ["subestima la caída total real", "sobreestima la caída total real", "es exacto porque el efecto de entrada ya está contenido en f"]
+  },
+  {
+    q: "En una tubería vertical, con flujo laminar descendente impulsado SOLO POR LA GRAVEDAD, y con presión uniforme a lo largo del eje, el caudal resultante es independiente de:",
+    options: ["la longitud L del tubo", "el diámetro D del tubo", "la viscosidad dinámica μ"]
+  },
+  {
+    q: "En el sistema de la figura, se desprecia toda pérdida secundaria y ambos tramos tienen la misma longitud L y el mismo factor de fricción f. Si el caudal Q es el mismo en ambos tramos y D₂ = D₁/2, la razón entre pérdidas distribuidas es:",
+    options: ["hf,2/hf,1 = 32", "hf,2/hf,1 = 8", "hf,2/hf,1 = 16"]
+  },
+  {
+    q: "Una tubería transporta un fluido a una velocidad v, con un factor de fricción f. Si se duplica la velocidad, el factor de fricción:",
+    options: ["Puede disminuir o mantenerse constante, según sea el número de Re.", "Aumenta, independientemente del número de Re.", "Puede aumentar o mantenerse constante, según sea el número de Re."]
+  },
+  {
+    q: "Una tubería transporta un fluido a una velocidad v, con un factor de fricción f. Si se reduce la velocidad, el factor de fricción:",
+    options: ["Puede aumentar o mantenerse constante, según sea el número de Re.", "Aumenta, independientemente del número de Re.", "Puede disminuir o mantenerse constante, según sea el número de Re."]
+  },
+  {
+    q: "En una tubería cilíndrica por la que circula un fluido newtoniano incompresible completamente desarrollado, la caída de presión será aproximadamente:",
+    options: ["Lineal.", "Logarítmica.", "Desconocida."]
+  },
+  {
+    q: "En una tubería cilíndrica por la que circula un fluido newtoniano incompresible completamente desarrollado, el esfuerzo cortante en la pared a lo largo de la tubería:",
+    options: ["Es constante", "Varía de forma logarítmica.", "Varía de forma lineal, si el flujo es laminar y de forma logarítmica si el flujo es turbulento"]
+  },
+  {
+    q: "Dos tuberías de igual diámetro y material están en paralelo. En ambas el flujo es dominado por la rugosidad. Si la longitud de la tubería 1 es el triple de la longitud de la tubería 2, y se desprecian todas las pérdidas secundarias, entonces:",
+    options: ["La velocidad del fluido por la tubería 2 es √3 veces mayor que la del fluido de la tubería 1.", "La velocidad del fluido por la tubería 2 es 3 veces mayor que la del fluido de la tubería 1.", "La velocidad del fluido por la tubería 1 es 3 veces mayor que la del fluido de la tubería 2."]
+  },
+  {
+    q: "Dos tuberías de igual diámetro y material están en paralelo. En ambas el flujo es dominado por la rugosidad. Si la longitud de la tubería 1 es la mitad de la longitud de la tubería 2, y se desprecian todas las pérdidas secundarias, entonces:",
+    options: ["La velocidad del fluido por la tubería 1 es √2 veces mayor que la del fluido de la tubería 2.", "La velocidad del fluido por la tubería 2 es √2 veces mayor que la del fluido de la tubería 1.", "La velocidad del fluido por la tubería 2 es 2 veces mayor que la del fluido de la tubería 1."]
+  },
+  {
+    q: "Dos tuberías de igual diámetro y material están en paralelo. En ambas el flujo es dominado por la rugosidad. Si la longitud de la tubería 1 es el doble de la longitud de la tubería 2, y se desprecian todas las pérdidas secundarias, entonces:",
+    options: ["La velocidad del fluido por la tubería 2 es √2 veces mayor que la del fluido de la tubería 1.", "La velocidad del fluido por la tubería 1 es 2 veces mayor que la del fluido de la tubería 2.", "La velocidad del fluido por la tubería 2 es 2 veces mayor que la del fluido de la tubería 1."]
+  },
+  {
+    q: "Para medir el caudal en una instalación se emplea un diafragma. Para un determinado valor de caudal Q, se mide una longitud h. Cuando el caudal se duplica, la longitud h:",
+    options: ["Se multiplica por 4, aproximadamente.", "También se duplica, aproximadamente.", "Se multiplica por 4, exactamente."]
+  },
+  {
+    q: "Para medir el caudal en una instalación se emplea un diafragma. Para una determinada longitud h, se tiene un caudal Q. Cuando la altura se multiplica por cuatro, el caudal:",
+    options: ["Se multiplica por 2, aproximadamente.", "Se multiplica por 4, exactamente.", "También se multiplica por 4, aproximadamente."]
+  },
+  {
+    q: "Un caudal Q constante llega a un paralelo de dos tuberías. Al cerrar un poco la válvula del tramo 2:",
+    options: ["El coeficiente de fricción en la tubería 1 podría disminuir.", "La presión en A es igual a la presión en B.", "El coeficiente de fricción en la tubería 2 podría disminuir."]
+  },
+  {
+    q: "Un caudal Q constante llega a un paralelo de dos tuberías. Al abrir un poco la válvula del tramo 2:",
+    options: ["El coeficiente de fricción en la tubería 1 podría aumentar.", "La presión en A es igual a la presión en B.", "El coeficiente de fricción en la tubería 2 podría aumentar."]
+  },
+
+  // ============== FLUJO ALREDEDOR DE CUERPOS ==============
+  {
+    q: "La razón principal por la que una capa límite turbulenta en un cuerpo romo puede reducir el arrastre de forma respecto a una laminar es que:",
+    options: ["resiste mejor gradientes adversos y retrasa la separación", "tiene menor cizalla en pared", "hace despreciable la viscosidad"]
+  },
+  {
+    q: "Un ala 2D en régimen lineal tiene C_L = 0.4 a cierto ángulo de ataque. Si la velocidad se duplica, manteniendo densidad, ángulo y área, la sustentación:",
+    options: ["se cuadruplica", "se duplica", "no cambia"]
+  },
+  {
+    q: "En un túnel de viento, un ala de superficie S = 4.0 m² desarrolla una sustentación L = 90 kN en aire a p = 60 kPa, T = 250 K y Ma = 0.80. Suponiendo aire ideal con k = 1.4 y R = 287 J/(kg·K), el coeficiente de sustentación C_L es aproximadamente:",
+    options: ["0,83", "0,42", "1,66"]
+  },
+  {
+    q: "En una placa plana lisa de longitud L, sometida a un flujo uniforme, para estimar la resistencia total cuando la transición ocurre dentro de la placa hay que:",
+    options: ["sumar una contribución laminar aguas arriba del punto crítico y una contribución turbulenta aguas abajo con origen efectivo desplazado.", "usar la correlación turbulenta desde el borde de ataque.", "usar únicamente la correlación laminar, porque la capa límite nace laminar en el borde de ataque."]
+  },
+  {
+    q: "En flujo externo alrededor de un cuerpo romo, la principal razón por la que la teoría falla al predecir el arrastre real es:",
+    options: ["la viscosidad genera separación y una estela ancha, alterando de forma decisiva la distribución de presiones.", "la gravedad modifica el número de Reynolds local detrás del cuerpo.", "la compresibilidad hace inválida toda hipótesis incompresible incluso para Ma << 0.3."]
+  },
+  {
+    q: "Si dos placas planas geométricamente semejantes operan al mismo Reynolds de longitud, la comparación más correcta de sus coeficientes de fricción medios es:",
+    options: ["deben coincidir si el estado laminar/turbulento correspondiente es dinámicamente semejante.", "el mayor siempre corresponde a la placa más larga.", "el mayor siempre corresponde al fluido más denso."]
+  },
+  {
+    q: "Para un cilindro circular largo en flujo transversal, la fuerza de arrastre se expresa de forma correcta como:",
+    options: ["F_D = (1/2) C_D ρ U² d L.", "F_D = C_D ρ U d² L.", "F_D = (1/2) C_D ρ U² π d²."]
+  },
+  {
+    q: "Una pelota de tenis de masa m = 0.058 kg y diámetro D = 6.7 cm viaja en aire con velocidad V = 40 m/s. Debido al spin, el coeficiente lateral puede aproximarse como C_L = 0.20. Tomando ρ = 1.2 kg/m³, la fuerza Magnus es aproximadamente:",
+    options: ["0,34 N, del orden de la mitad del peso", "0,11 N, menor que el peso", "0,68 N, mayor que el peso"]
+  },
+  {
+    q: "Un dron en vuelo horizontal requiere una potencia útil de P = 2.4 kW para sostener V = 20 m/s. Si se desprecia cualquier otra resistencia distinta del drag aerodinámico, y después aumenta su velocidad a 30 m/s manteniendo el mismo C_D, densidad y área de referencia, la nueva potencia requerida será aproximadamente:",
+    options: ["8,1 kW", "5,4 kW", "12,2 kW"]
+  },
+  {
+    q: "La razón principal por la que un cuerpo fuertemente aerodinámico presenta menor C_D que uno romo de igual área frontal es que:",
+    options: ["evita o retrasa la separación reduciendo la estela.", "su fricción superficial es siempre nula.", "el número de Reynolds crítico deja de existir."]
+  },
+  {
+    q: "Una pequeña rugosidad en un cuerpo romo puede incrementar o reducir el arrastre total según el Reynolds porque:",
+    options: ["su efecto modifica la posición de separación y no solo la fricción local.", "la rugosidad cambia la viscosidad del fluido en la pared.", "el arrastre de presión es independiente del estado de la capa límite."]
+  },
+  {
+    q: "Se requiere que un paracaídas de diámetro D = 5 m, deposite una carga de peso 208 N, a una velocidad constante descendente vertical de 3,4 m/s. Si la densidad del aire es ρ=1,2 kg/m³, entonces:",
+    options: ["Coeficiente de arrastre = 1,53", "Coeficiente de arrastre = 0,76", "Coeficiente de sustentación = 1,53"]
+  },
+  {
+    q: "Una esfera de D=3 cm se desplaza a una velocidad de 1 m/s en una corriente de agua (ρ=1000 kg/m³, ν=1·10⁻⁶ m²/s) de v=6 m/s en sentido contrario. Teniendo en cuenta que (CD=0.5 si Re<2·10⁶ y CD=0.2 si Re>2·10⁶), la fuerza de resistencia (Drag) es:",
+    options: ["4,42 N", "17,67 N", "1,77 N"]
+  },
+  {
+    q: "Se deja caer una esfera maciza de radio R = 0.75 m (ρesf = 2000 kg/m³) en el mar (ρmar = 1025 kg/m³). Asumiendo que su CD = 0.2 y g = 10 m/s², ¿cuál sería su aceleración cuando la velocidad de la esfera, completamente sumergida, sea de 2 m/s?",
+    options: ["4,67 m/s²", "10 m/s²", "3,6 m/s²"]
+  },
+  {
+    q: "El uso de \"flaps\" en las alas de un avión, durante el despegue, conlleva:",
+    options: ["Un incremento de la fuerza de sustentación y de la fuerza de resistencia", "Un incremento de la fuerza de sustentación y una disminución de la fuerza de resistencia.", "Un incremento de la fuerza de sustentación sin que varíe la fuerza de resistencia."]
+  },
+  {
+    q: "Un pequeño aumento del ángulo de ataque en las alas de un avión, sin entrar en pérdidas, durante el despegue, conlleva:",
+    options: ["Un incremento de la fuerza de sustentación y de la fuerza de resistencia", "Un incremento de la fuerza de sustentación sin que varíe la fuerza de resistencia.", "Un incremento de la fuerza de sustentación y una disminución de la fuerza de resistencia."]
+  },
+  {
+    q: "Una bola metálica cae libremente con velocidad angular en sentido horario en un depósito con agua. La esfera descenderá:",
+    options: ["Con cierto desplazamiento hacia la derecha", "Con cierto desplazamiento hacia la izquierda", "En línea recta"]
+  },
+  {
+    q: "Una pelota de ping pong asciende con velocidad angular en sentido horario en un depósito con agua. La pelota ascenderá:",
+    options: ["Con cierto desplazamiento hacia la derecha", "Con cierto desplazamiento hacia la izquierda", "En línea recta"]
+  },
+  {
+    q: "El punto de separación de la capa límite que se desarrolla alrededor de una esfera, que no gira, con respecto al punto de estancamiento frontal:",
+    options: ["Está más cercano en régimen laminar que en turbulento", "No depende del régimen de flujo alrededor de la esfera", "Está más cercano en régimen turbulento que en laminar"]
+  },
+  {
+    q: "El punto de separación de la capa límite que se desarrolla alrededor de una esfera que no gira:",
+    options: ["Se producirá cuando el esfuerzo cortante en la pared de la esfera sea nulo", "No depende del régimen de flujo alrededor de la esfera", "Está más cercano al punto de estancamiento frontal en régimen turbulento que en régimen laminar"]
+  },
+
+  // ============== FLUJO COMPRESIBLE ==============
+  {
+    q: "Un pitot en flujo subsónico compresible mide presión de estancamiento. Si se estima la velocidad con Bernoulli incompresible a Ma ≈ 0.6, el error respecto al tratamiento compresible será, en general:",
+    options: ["apreciable, porque la compresibilidad ya no es despreciable", "despreciable", "infinito, porque Bernoulli no puede usarse nunca en gases"]
+  },
+  {
+    q: "Para un gas perfecto, la velocidad del sonido depende principalmente de:",
+    options: ["la temperatura absoluta", "la presión absoluta", "la viscosidad dinámica"]
+  },
+  {
+    q: "En flujo adiabático de gas perfecto, aunque exista irreversibilidad por fricción, la temperatura de remanso T₀:",
+    options: ["permanece constante", "disminuye siempre", "aumenta siempre"]
+  },
+  {
+    q: "En una tobera convergente-divergente ideal, si la sección divergente opera en supersónico isentrópico, al aumentar el área en la parte divergente:",
+    options: ["aumenta la velocidad", "disminuye la velocidad", "la velocidad permanece constante"]
+  },
+  {
+    q: "Si un gas perfecto se desacelera isentrópicamente hasta reposo, la presión de remanso p₀ respecto a la estática p cumple que:",
+    options: ["p₀ > p para todo Ma > 0.", "p₀ = p siempre que el flujo sea adiabático.", "p₀ < p en régimen supersónico."]
+  },
+  {
+    q: "Si el Mach de un flujo aumenta y T₀ se mantiene constante, la temperatura estática T:",
+    options: ["disminuye.", "aumenta.", "permanece constante."]
+  },
+  {
+    q: "Para un gas perfecto, el máximo valor ideal de velocidad alcanzable por expansión adiabática desde una condición dada viene fijado por:",
+    options: ["la entalpía de remanso h₀.", "la presión de remanso únicamente.", "la densidad crítica y nada más."]
+  },
+  {
+    q: "En una medida de vuelo a Mach alto, el aumento de temperatura en el punto de estancamiento del morro se debe principalmente a:",
+    options: ["conversión adiabática de energía cinética en entalpía.", "trabajo de eje suministrado por la sonda.", "radiación térmica del entorno a velocidad supersónica."]
+  },
+  {
+    q: "La velocidad del sonido:",
+    options: ["Depende del tipo del fluido y de su temperatura", "Sólo se puede evaluar en gases y depende únicamente de su temperatura", "No se puede evaluar en sólidos"]
+  },
+  {
+    q: "La velocidad del sonido:",
+    options: ["Se puede evaluar en sólidos", "Sólo se puede evaluar en gases y depende únicamente de su temperatura", "Depende de la temperatura pero no del tipo del fluido"]
+  },
+  {
+    q: "Dos toberas idénticas descargan gases perfectos distintos, de forma isentrópica, desde dos tanques presurizados a presiones diferentes. Si ambas se bloquean:",
+    options: ["El número de Mach será igual a 1 en la garganta de ambas toberas.", "La velocidad del flujo en la garganta de ambas toberas será la misma.", "El flujo másico máximo alcanzable será el mismo en ambas toberas."]
+  },
+  {
+    q: "A través de una tobera convergente se descarga, de forma isentrópica, un gas perfecto desde un tanque presurizado. Entonces:",
+    options: ["Si la tobera está bloqueada, el número de Mach será siempre igual a 1 en la garganta.", "Si la tobera está bloqueada, la velocidad del flujo en la sección mínima de la tobera dependerá de la presión en el tanque.", "El flujo másico máximo alcanzable será el mismo para cualquier valor de presión en el tanque."]
+  },
+  {
+    q: "Dos toberas idénticas descargan el mismo gas perfecto, de forma isentrópica, desde dos tanques presurizados a presiones diferentes. Entonces:",
+    options: ["Si ambas toberas se bloquean, el número de Mach será igual a 1 en sus gargantas.", "Si la presión a la salida de ambas toberas es la misma, el número de Mach en sus gargantas también lo será siempre.", "El flujo másico máximo alcanzable será el mismo en ambas toberas."]
+  },
+  {
+    q: "Con respecto a una onda de choque normal, en una tobera convergente-divergente, ¿cuál afirmación es correcta?",
+    options: ["Después de la onda de choque, la presión de remanso disminuye", "Después de la onda de choque, el flujo másico disminuye.", "Después de la onda de choque, la temperatura del fluido disminuye."]
+  },
+  {
+    q: "Con respecto a una onda de choque normal, en una tobera convergente-divergente, ¿cuál afirmación es correcta?",
+    options: ["Después de la onda de choque, la entropía aumenta.", "Después de la onda de choque, el flujo másico aumenta.", "Después de la onda de choque, la temperatura del fluido disminuye."]
+  },
+  {
+    q: "Con respecto a una onda de choque normal, en una tobera convergente-divergente, ¿cuál afirmación es correcta?",
+    options: ["Después de la onda de choque, el número de Mach es menor que 1.", "Después de la onda de choque, el flujo másico aumenta.", "Después de la onda de choque, la temperatura disminuye."]
+  },
+  {
+    q: "Con respecto a una onda de choque normal, en una tobera convergente-divergente, ¿cuál afirmación es correcta?",
+    options: ["Antes y después de la onda de choque, el flujo másico permanece constante.", "Después de la onda de choque, la temperatura del fluido disminuye.", "Antes de la onda de choque, el número de Mach es menor que 1."]
+  }
+];
+
+// ============================================================
+// LÓGICA DEL TEST
+// ============================================================
+
+let testQuestions = [];   // preguntas seleccionadas para esta sesión, con opciones barajadas
+let currentIndex = 0;
+let userAnswers = [];     // por pregunta: índice elegido sobre las opciones BARAJADAS, o -1 si en blanco, null si no visitada
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildShuffledQuestion(rawQ) {
+  // rawQ.options[0] es la correcta. Barajamos y guardamos el nuevo índice de la correcta.
+  const indexed = rawQ.options.map((text, idx) => ({ text, original: idx }));
+  const shuffled = shuffleArray(indexed);
+  const correctShuffledIndex = shuffled.findIndex(o => o.original === 0);
+  return {
+    q: rawQ.q,
+    options: shuffled.map(o => o.text),
+    correct: correctShuffledIndex
+  };
+}
+
+function startTest() {
+  const n = parseInt(document.getElementById('num-questions').value, 10);
+  const total = Math.max(5, Math.min(QUESTIONS.length, isNaN(n) ? 20 : n));
+
+  // Selección aleatoria de N preguntas y barajado de opciones
+  const pool = shuffleArray(QUESTIONS).slice(0, total);
+  testQuestions = pool.map(buildShuffledQuestion);
+  userAnswers = new Array(total).fill(null);
+  currentIndex = 0;
+
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('results-screen').classList.add('hidden');
+  document.getElementById('test-screen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const total = testQuestions.length;
+  const q = testQuestions[currentIndex];
+
+  document.getElementById('question-counter').textContent =
+    `Pregunta ${currentIndex + 1} de ${total}`;
+  document.getElementById('progress-fill').style.width =
+    `${((currentIndex + 1) / total) * 100}%`;
+
+  document.getElementById('question-text').innerHTML =
+    `<span class="question-number">${currentIndex + 1}.</span>${escapeHtml(q.q)}`;
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  const letters = ['A', 'B', 'C'];
+  q.options.forEach((opt, idx) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    if (userAnswers[currentIndex] === idx) div.classList.add('selected');
+    div.innerHTML = `<span class="option-letter">${letters[idx]}</span>${escapeHtml(opt)}`;
+    div.onclick = () => selectAnswer(idx);
+    container.appendChild(div);
+  });
+
+  // Opción de no responder
+  const skip = document.createElement('div');
+  skip.className = 'option skip';
+  if (userAnswers[currentIndex] === -1) skip.classList.add('selected');
+  skip.innerHTML = `<span class="option-letter">−</span>No responder (en blanco, 0 puntos)`;
+  skip.onclick = () => selectAnswer(-1);
+  container.appendChild(skip);
+
+  // Botones de navegación
+  document.getElementById('prev-btn').disabled = currentIndex === 0;
+  document.getElementById('next-btn').textContent =
+    currentIndex === total - 1 ? 'Finalizar ✓' : 'Siguiente →';
+}
+
+function selectAnswer(idx) {
+  userAnswers[currentIndex] = idx;
+  renderQuestion();
+}
+
+function prevQuestion() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderQuestion();
+  }
+}
+
+function nextQuestion() {
+  if (userAnswers[currentIndex] === null) {
+    if (!confirm('No has elegido nada en esta pregunta. Si continúas se contará como "no visitada" (0 puntos). ¿Avanzar?')) {
+      return;
+    }
+  }
+  if (currentIndex < testQuestions.length - 1) {
+    currentIndex++;
+    renderQuestion();
+  } else {
+    finishTest();
+  }
+}
+
+function finishTest() {
+  let correct = 0, incorrect = 0, skipped = 0;
+  testQuestions.forEach((q, i) => {
+    const ans = userAnswers[i];
+    if (ans === null || ans === -1) skipped++;
+    else if (ans === q.correct) correct++;
+    else incorrect++;
+  });
+
+  const total = testQuestions.length;
+  // Puntuación bruta: +1 correcta, -1/3 fallo, 0 blanco
+  const rawScore = correct - incorrect / 3;
+  const maxRaw = total; // máxima puntuación posible
+  const grade = Math.max(0, (rawScore / maxRaw) * 10);
+
+  document.getElementById('test-screen').classList.add('hidden');
+  document.getElementById('results-screen').classList.remove('hidden');
+
+  document.getElementById('grade-number').textContent = grade.toFixed(2);
+  document.getElementById('stat-correct').textContent = correct;
+  document.getElementById('stat-incorrect').textContent = incorrect;
+  document.getElementById('stat-skipped').textContent = skipped;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('raw-score').textContent =
+    `Puntuación bruta: ${rawScore.toFixed(2)} / ${maxRaw}  (correctas: ${correct} · fallos: ${incorrect} × −1/3 = ${(-incorrect/3).toFixed(2)})`;
+
+  // Mensaje y color según nota
+  const circle = document.getElementById('grade-circle');
+  const msg = document.getElementById('grade-message');
+  circle.className = 'grade-circle';
+  if (grade >= 9) {
+    circle.classList.add('grade-excellent');
+    msg.textContent = '🏆 ¡Excelente!';
+  } else if (grade >= 7) {
+    circle.classList.add('grade-good');
+    msg.textContent = '👍 Notable';
+  } else if (grade >= 5) {
+    circle.classList.add('grade-pass');
+    msg.textContent = '✓ Aprobado';
+  } else {
+    circle.classList.add('grade-fail');
+    msg.textContent = '📚 Sigue practicando';
+  }
+
+  buildReview();
+}
+
+function buildReview() {
+  const list = document.getElementById('review-list');
+  list.innerHTML = '';
+  const letters = ['A', 'B', 'C'];
+  testQuestions.forEach((q, i) => {
+    const ans = userAnswers[i];
+    const div = document.createElement('div');
+    div.className = 'review-item';
+    let status = '';
+    let userText = '';
+    if (ans === null || ans === -1) {
+      div.classList.add('skipped');
+      status = '⊘ En blanco';
+      userText = '<em>No respondida</em>';
+    } else if (ans === q.correct) {
+      div.classList.add('correct');
+      status = '✓ Correcta';
+      userText = `${letters[ans]}) ${escapeHtml(q.options[ans])}`;
+    } else {
+      div.classList.add('incorrect');
+      status = '✗ Incorrecta';
+      userText = `${letters[ans]}) ${escapeHtml(q.options[ans])}`;
+    }
+    div.innerHTML = `
+      <div class="review-q">${i + 1}. ${escapeHtml(q.q)} <span style="float:right; font-size:12px;">${status}</span></div>
+      <div class="review-a">Tu respuesta: ${userText}</div>
+      <div class="review-correct-a">Correcta: ${letters[q.correct]}) ${escapeHtml(q.options[q.correct])}</div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function toggleReview() {
+  document.getElementById('review-section').classList.toggle('hidden');
+}
+
+function newTest() {
+  document.getElementById('results-screen').classList.add('hidden');
+  document.getElementById('start-screen').classList.remove('hidden');
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+</script>
+</body>
+</html>
